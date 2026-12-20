@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>English Department | Challenge Wheel</title>
+<style>
+:root{--bg:#101820;--panel:#17232d;--gold:#d6ad68;--gold2:#f0d7a5;--ink:#f6f0e6;--muted:#aeb9c1;--line:#33434f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#29404a 0,#101820 58%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;justify-content:center}
+main{width:min(100%,650px);padding:25px 18px 35px;display:flex;flex-direction:column;align-items:center;gap:15px}
+header{text-align:center;margin-top:5px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:800}
+h1{font-family:Georgia,serif;font-size:clamp(23px,6vw,32px);letter-spacing:1px;margin:7px 0 3px}
+.sub{font-size:13px;color:var(--muted)}
+.rule{width:90px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto 0}
+.wheel-area{width:min(91vw,470px);position:relative;margin:8px auto 0;filter:drop-shadow(0 16px 25px #0007)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+.pointer{position:absolute;z-index:2;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:31px solid var(--gold2);filter:drop-shadow(0 3px 3px #0009)}
+.center-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#f4ead7;border:4px solid var(--gold);display:grid;place-items:center;color:#17232d;font-family:Georgia,serif;font-size:19px;font-weight:900;box-shadow:0 3px 12px #0008;pointer-events:none}
+.result{width:min(100%,470px);min-height:94px;border:1px solid #79613d;background:linear-gradient(145deg,#1b2a34,#142029);border-radius:17px;padding:13px 17px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.result-label{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.result-text{font-size:17px;line-height:1.65;font-weight:750}
+button{font:inherit;cursor:pointer}
+.spin{width:min(100%,310px);border:0;border-radius:14px;padding:15px 20px;background:linear-gradient(135deg,#e6c487,#b98b4e);color:#18232b;font-size:18px;font-weight:900;box-shadow:0 7px 18px #0005;transition:transform .15s,filter .15s}
+.spin:active{transform:scale(.98);filter:brightness(.95)}
+.spin:disabled{opacity:.6;cursor:default}
+.actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.small{border:1px solid var(--line);background:#17232d;color:var(--muted);border-radius:11px;padding:9px 14px;font-size:12px}
+.small:hover{border-color:var(--gold);color:var(--gold2)}
+details{width:min(100%,470px);border:1px solid var(--line);background:#14212a;border-radius:14px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;color:var(--gold2);font-weight:750;font-size:13px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-size:18px;color:var(--gold)}
+details[open] summary:after{content:"−"}
+.editor{padding:0 13px 14px}
+textarea{width:100%;min-height:220px;resize:vertical;border-radius:10px;border:1px solid var(--line);background:#0e171e;color:var(--ink);padding:12px;font:14px/1.9 system-ui,Tahoma,Arial;outline:none}
+textarea:focus,.custom-input:focus{border-color:var(--gold)}
+.custom-input{width:100%;border-radius:10px;border:1px solid var(--line);background:#0e171e;color:var(--ink);padding:11px 12px;font:14px system-ui,Tahoma,Arial;outline:none;margin:5px 0 11px}
+.editor-note{font-size:11px;color:var(--muted);margin:7px 2px 10px}
+.save{background:#d6ad68;color:#17232d;border:0;border-radius:10px;padding:10px 15px;font-weight:850}
+.footer{font-size:10px;letter-spacing:2px;color:#71818b;margin-top:2px}
+@media(max-width:380px){main{padding:18px 12px 28px}.result-text{font-size:15px}.wheel-area{width:94vw}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow" id="eyebrow">UNIVERSITY OF KUFA</div>
+  <h1 id="mainTitle">ENGLISH DEPARTMENT</h1>
+  <div class="sub" id="subTitle">CHALLENGE WHEEL · عجلة التحديات</div>
+  <div class="rule"></div>
+</header>
+
+<section class="wheel-area" aria-label="عجلة التحديات">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="900" height="900"></canvas>
+  <div class="center-mark" id="centerMark">EN</div>
+</section>
+
+<section class="result" aria-live="polite">
+  <div class="result-label" id="resultLabel">YOUR CHALLENGE</div>
+  <div class="result-text" id="result">اضغط على زر اللف واكتشف تحديك! 🎯</div>
+</section>
+
+<button class="spin" id="spin">لف العجلة 🎡</button>
+<div class="actions">
+  <button class="small" id="reset">إعادة التحديات ↻</button>
+  <button class="small" id="sound" aria-pressed="true">الصوت: تشغيل ♪</button>
+</div>
+<div class="actions">
+  <button class="small" id="removeMode" aria-pressed="true">إزالة التحدي بعد اختياره: تشغيل ✓</button>
+</div>
+
+<details>
+  <summary><span>تخصيص العجلة والمحتوى</span><span id="count">19 عنصراً</span></summary>
+  <div class="editor">
+    <label class="editor-note" for="eyebrowInput">النص العلوي الصغير</label>
+    <input id="eyebrowInput" class="custom-input" value="UNIVERSITY OF KUFA">
+    <label class="editor-note" for="titleInput">عنوان العجلة</label>
+    <input id="titleInput" class="custom-input" value="ENGLISH DEPARTMENT">
+    <label class="editor-note" for="subtitleInput">الوصف تحت العنوان</label>
+    <input id="subtitleInput" class="custom-input" value="CHALLENGE WHEEL · عجلة التحديات">
+    <label class="editor-note" for="centerInput">الحروف داخل مركز العجلة</label>
+    <input id="centerInput" class="custom-input" maxlength="4" value="EN">
+    <label class="editor-note" for="resultLabelInput">عنوان النتيجة</label>
+    <input id="resultLabelInput" class="custom-input" value="YOUR CHALLENGE">
+    <label class="editor-note" for="challengeInput">العناصر التي تظهر بالعجلة (كل عنصر في سطر مستقل)</label>
+    <textarea id="challengeInput" spellcheck="false" aria-label="عناصر العجلة"></textarea>
+    <div class="editor-note">غيّر العنوان والعناصر حسب استخدامك: تحديات، أسماء، أسئلة، جوائز أو أي قائمة أخرى. تُحفظ التعديلات على هذا الجهاز.</div>
+    <button class="save" id="save">حفظ كل التعديلات</button>
+  </div>
+</details>
+<div class="footer" id="footerText">19 ITEMS · GOOD LUCK</div>
+</main>
+<script>
+(()=>{
+const initial=[
+"اطلب من شخص ما تعرفه يصوّرك.",
+"اطلب من شخص ما تعرفه ربع.",
+"خذ تلفون شخص ما تعرفه.",
+"اطلب حمرة من بنية.",
+"اسأل شخص ما تعرفه: شنو اسم عطرك؟",
+"روح لشخص وكله: شكد عمرك؟ إذا جاوبك، گله: حيلل.",
+"افتح موضوع ويا شخص وعوفه.",
+"احضن شجرة.",
+"اشتري ماي وانطيه لشخص ما تعرفه.",
+"احچي ويا الحايط.",
+"روح لشخص ما تعرفه وكله: شمسوين غدا اليوم؟",
+"روح لشخص ما تعرفه وكله: أهلي طردوني من البيت، عادي أبات يمكم؟",
+"احضن شخص ما تعرفه.",
+"اطلب من شخص ما تعرفه يسوي وياك High Five.",
+"روح لشخص وكله: هم شفت صديقي؟",
+"روح لشخص وكله: عادي أصوّر وياك؟",
+"امشي حافي أربع خطوات.",
+"خلي شخص يقيّم الـ Outfit مالك.",
+"اطلب فلوس من شخص ما تعرفه."
+];
+const palette=["#263f59","#b58b53","#426d68","#77577d","#a45f68","#405a83","#b18a68","#536f7b","#8c6949","#4d6555","#805d74","#9a7956","#405d78","#9b6157","#536e65","#806b98","#a0844e","#49677b","#895e68"];
+const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+const spin=document.getElementById("spin"),result=document.getElementById("result"),input=document.getElementById("challengeInput"),count=document.getElementById("count");
+let tasks=load(),remaining=[],rotation=0,busy=false,soundOn=true,removeAfterPick=true,audioCtx=null;
+function load(){try{let a=JSON.parse(localStorage.getItem("ku_en_challenges"));if(Array.isArray(a)&&a.length>=2)return a.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim())}catch(e){}return initial.slice()}
+function saveTasks(){localStorage.setItem("ku_en_challenges",JSON.stringify(tasks))}
+function loadSettings(){try{return JSON.parse(localStorage.getItem("ku_wheel_settings")||"{}")}catch(e){return {}}}
+function saveSettings(){const settings={eyebrow:document.getElementById("eyebrowInput").value,title:document.getElementById("titleInput").value,subtitle:document.getElementById("subtitleInput").value,center:document.getElementById("centerInput").value,resultLabel:document.getElementById("resultLabelInput").value};localStorage.setItem("ku_wheel_settings",JSON.stringify(settings));applySettings(settings)}
+function applySettings(v){document.getElementById("eyebrow").textContent=v.eyebrow||"";document.getElementById("mainTitle").textContent=v.title||"WHEEL";document.getElementById("subTitle").textContent=v.subtitle||"";document.getElementById("centerMark").textContent=(v.center||"GO").slice(0,4);document.getElementById("resultLabel").textContent=v.resultLabel||"RESULT";document.title=(v.title||"Wheel")+" | Custom Wheel"}
+function refill(){remaining=tasks.map((_,i)=>i);count.textContent=tasks.length+" تحدياً"}
+function draw(){
+ const N=canvas.width,c=N/2,r=430;
+ const visible=removeAfterPick?remaining:tasks.map((_,i)=>i);
+ const n=visible.length;
+ ctx.clearRect(0,0,N,N);
+ if(!n){
+  ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle="#263f59";ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="bold 32px Tahoma";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("انتهت التحديات",c,c);
+ }else{
+  const arc=2*Math.PI/n;
+  for(let slot=0;slot<n;slot++){
+   const taskIndex=visible[slot],start=rotation+slot*arc-Math.PI/2,end=start+arc;
+   ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+   ctx.fillStyle=palette[taskIndex%palette.length];ctx.fill();ctx.strokeStyle="#f4e8d5";ctx.lineWidth=3;ctx.stroke();
+   ctx.save();ctx.translate(c,c);ctx.rotate(start+arc/2);ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";
+   ctx.fillStyle="#fff";ctx.font="bold 25px Tahoma,Arial";
+   let words=tasks[taskIndex].split(/\s+/),lines=[],line="";
+   for(const word of words){let test=line?line+" "+word:word;if(ctx.measureText(test).width>155&&line){lines.push(line);line=word}else line=test}
+   if(line)lines.push(line);
+   let shown=lines.slice(0,5),x=r*.70,lh=30;
+   shown.forEach((t,j)=>ctx.fillText(t,x,(j-(shown.length-1)/2)*lh,165));
+   ctx.restore();
+  }
+ }
+ ctx.beginPath();ctx.arc(c,c,78,0,Math.PI*2);ctx.fillStyle="#f4ead7";ctx.fill();ctx.lineWidth=9;ctx.strokeStyle="#d6ad68";ctx.stroke();
+ ctx.fillStyle="#17232d";ctx.font="900 39px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("EN",c,c);
+}
+function beep(){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=720;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.16);o.start();o.stop(audioCtx.currentTime+.17)}catch(e){}}
+function updateEditor(){input.value=tasks.join("\n");count.textContent=tasks.length+" عنصراً";document.getElementById("footerText").textContent=tasks.length+" ITEMS · GOOD LUCK"}
+function reset(){refill();result.textContent="تمت إعادة جميع التحديات. دورك تختار! 🎯"}
+spin.addEventListener("click",()=>{
+ if(busy||!tasks.length)return;
+ const visible=removeAfterPick?remaining:tasks.map((_,i)=>i);
+ if(!visible.length){result.textContent="خلصت كل التحديات! اضغط إعادة التحديات حتى تلعب من جديد.";return}
+ busy=true;spin.disabled=true;result.textContent="العجلة تدور...";
+ const n=visible.length,slot=Math.floor(Math.random()*n),chosen=visible[slot],arc=2*Math.PI/n;
+ const current=((rotation%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+ const target=((-(slot+.5)*arc)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ const delta=2*Math.PI*(6+Math.floor(Math.random()*3))+((target-current+2*Math.PI)%(2*Math.PI));
+ const from=rotation,to=rotation+delta,duration=5100,start=performance.now();let lastTick=0;
+ function frame(now){
+  let t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,5);
+  rotation=from+(to-from)*ease;draw();
+  let tick=Math.floor((rotation-from)/(2*Math.PI/n));
+  if(tick!==lastTick){beep();lastTick=tick}
+  if(t<1)requestAnimationFrame(frame);
+  else{
+   rotation=to;
+   if(removeAfterPick)remaining=remaining.filter(i=>i!==chosen);
+   draw();result.textContent=tasks[chosen];busy=false;spin.disabled=false;
+   spin.textContent=removeAfterPick&&!remaining.length?"انتهت التحديات":"لف العجلة 🎡";
+  }
+ }
+ requestAnimationFrame(frame);
+});
+document.getElementById("reset").addEventListener("click",()=>{if(busy)return;reset();draw();spin.textContent="لف العجلة 🎡"});
+document.getElementById("removeMode").addEventListener("click",e=>{
+ if(busy)return;
+ removeAfterPick=!removeAfterPick;
+ e.currentTarget.textContent="إزالة التحدي بعد اختياره: "+(removeAfterPick?"تشغيل ✓":"إيقاف");
+ e.currentTarget.setAttribute("aria-pressed",String(removeAfterPick));
+ if(removeAfterPick&&remaining.length===0)refill();
+ draw();
+ result.textContent=removeAfterPick?"وضع إزالة التحدي مفعّل.":"وضع إزالة التحدي متوقف؛ يمكن أن يتكرر التحدي.";
+ spin.textContent="لف العجلة 🎡";
+});
+document.getElementById("sound").addEventListener("click",e=>{soundOn=!soundOn;e.currentTarget.textContent="الصوت: "+(soundOn?"تشغيل ♪":"إيقاف ♫");e.currentTarget.setAttribute("aria-pressed",String(soundOn))});
+document.getElementById("save").addEventListener("click",()=>{
+ if(busy)return;
+ let next=input.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(next.length<2){alert("أدخل عنصرين على الأقل.");return}
+ tasks=next;saveTasks();refill();saveSettings();updateEditor();draw();result.textContent="تم حفظ "+tasks.length+" عنصراً بنجاح ✓";spin.textContent="لف العجلة 🎡";
+});
+refill();updateEditor();
+const settings=loadSettings();
+for(const [id,key] of [["eyebrowInput","eyebrow"],["titleInput","title"],["subtitleInput","subtitle"],["centerInput","center"],["resultLabelInput","resultLabel"]])if(settings[key]!==undefined)document.getElementById(id).value=settings[key];
+applySettings(settings.eyebrow!==undefined?settings:{eyebrow:"UNIVERSITY OF KUFA",title:"ENGLISH DEPARTMENT",subtitle:"CHALLENGE WHEEL · عجلة التحديات",center:"EN",resultLabel:"YOUR CHALLENGE"});
+draw();
+})();
+</script>
+</body>
+</html>
